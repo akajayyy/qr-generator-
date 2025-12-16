@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple QR Generator</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:2rem;max-width:700px}
+    input,textarea,button{width:100%;padding:10px;margin-top:8px;font-size:16px}
+    .row{display:flex;gap:10px;margin-top:10px}
+    canvas{border:1px solid #ddd;display:block;margin-top:12px}
+  </style>
+  <!-- QRious CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+</head>
+<body>
+  <h2>Simple QR Generator</h2>
+  <label>Text or URL to encode:</label>
+  <textarea id="text" rows="3" placeholder="https://example.com or any text"></textarea>
+
+  <div class="row">
+    <div style="flex:1">
+      <label>Size (px):</label>
+      <input id="size" type="number" value="300" min="64" max="2000"/>
+    </div>
+    <div style="width:140px">
+      <label>Error level:</label>
+      <select id="level">
+        <option value="L">L (low)</option>
+        <option value="M" selected>M</option>
+        <option value="Q">Q</option>
+        <option value="H">H (high)</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="make">Generate QR</button>
+  <button id="download">Download PNG</button>
+
+  <canvas id="qr"></canvas>
+
+  <script>
+    const qr = new QRious({element: document.getElementById('qr')});
+    document.getElementById('make').addEventListener('click', () => {
+      const text = document.getElementById('text').value.trim();
+      if(!text){ alert('Please enter text or URL'); return; }
+      qr.set({
+        value: text,
+        size: parseInt(document.getElementById('size').value) || 300,
+        level: document.getElementById('level').value
+      });
+    });
+
+    document.getElementById('download').addEventListener('click', () => {
+      const canvas = document.getElementById('qr');
+      const dataUrl = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'qr.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>
